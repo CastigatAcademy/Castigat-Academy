@@ -218,6 +218,7 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
   var SUPA='https://ewvzcagorcsimdljazkn.supabase.co', CLE='sb_publishable_cXOU-pPxOR5zX-fX60AooA_ZvynKw9I', TABLE='andromaque_calendrier';
   var EN_LIGNE=/(^|\.)compagnie-castigat\.com$|\.netlify\.app$|\.github\.io$/.test(location.hostname);
   var REGIE=!EN_LIGNE||location.hash==='#regie';
+  window.addEventListener('hashchange',function(){location.reload();});
   var DIST='__distribution__';
   var ROLES=[['Andromaque','Andr.',['Marie B.','Adèle']],['Pyrrhus','Pyrr.',['Yann B.','Yann M.']],['Hermione','Herm.',['Helena E.','Marion D.']],
              ['Oreste','Ores.',['Lorick C.','David S.']],['Pylade / Phœnix','Pyl.',['Denis M.','Matthieu E.']],
