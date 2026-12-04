@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Calendrier des représentations · Andromaque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+[hidden]{display:none!important}
+/* Mise en page : une colonne pour le téléphone. Une ligne par date, avec deux réponses possibles, rangées par mois. Une seule apparence, fond blanc. */
+:root{
+  --bg:#ffffff; --ink:#1b1b22; --muted:#666674; --faint:#a4a4b0; --line:#e1e1e8; --soft:#f5f5f2;
+  --ok:#1c7a4c; --ok-bg:#e3f3ea; --no:#b3261e; --no-bg:#fbe4e1;
+  --display:'Bebas Neue','Oswald','Arial Narrow',Impact,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.pg{margin:0 auto;padding-block:1.5rem 2.5rem;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:2.2rem}
+form{display:flex;flex-direction:column;gap:2.4rem;margin:0}
+.k{margin:0;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,11.5vw,3.8rem);line-height:.95;letter-spacing:.01em;margin:.35rem 0 .5rem;text-wrap:balance}
+.lead{margin:0;font-size:1rem;color:var(--muted);max-width:34rem}
+h2{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1;letter-spacing:.02em;margin:0 0 .7rem;padding-bottom:.45rem;border-bottom:2px solid var(--ink)}
+.sub{margin:0 0 .4rem;color:var(--muted);font-size:.95rem}
+.vh{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.whos{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:.45rem}
+.who,.seg label{position:relative;display:block}
+.who input,.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.who span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:.65rem .4rem;font-weight:600;font-size:.95rem}
+.who input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.who input:focus-visible + span,.seg input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+
+.mo{margin:1.4rem 0 0;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.row{border:0;border-bottom:1px solid var(--line);margin:0;padding:.6rem 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem}
+.dl{float:left;padding:0;min-width:0}
+.dl b{display:block;font-size:.98rem;font-weight:600;line-height:1.25}
+.dl span{font-size:.8rem;color:var(--muted)}
+.seg{display:grid;grid-template-columns:4.4rem 5.2rem;gap:.3rem}
+.seg span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:.5rem .2rem;font-size:.85rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg .ok input:checked + span{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.seg .no input:checked + span{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.row.miss .dl b{color:var(--no)}
+.row.miss .seg span{border-color:var(--no)}
+.cnt{margin:.8rem 0 0;font-weight:600;font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cnt.full{color:var(--ok)}
+
+.lb{display:block;font-size:.9rem;font-weight:600;margin-bottom:.35rem}
+textarea{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .7rem;resize:vertical}
+.msg{margin:.9rem 0;font-size:.9rem;color:var(--muted)}
+.msg.err{color:var(--no);font-weight:600}
+.btn{width:100%;font:inherit;font-weight:700;font-size:1rem;border:1.5px solid var(--ink);border-radius:10px;padding:.85rem 1rem;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn:disabled{border-color:var(--line);background:var(--soft);color:var(--faint);cursor:default}
+.done{margin-top:1rem;background:var(--soft);border-radius:12px;padding:.9rem 1rem}
+.rk{margin:0 0 .4rem;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ok)}
+.rk.wait{color:var(--muted)}
+pre{margin:0;font-family:var(--body);font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.hint{margin:.6rem 0 0;font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.ft{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);border-top:1px solid var(--line);padding-top:.8rem}
+
+.msg.sav{color:var(--ok)}
+.reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.3rem .6rem;margin:.6rem 0 1rem}
+.rp{display:flex;align-items:center;gap:.4rem;font-size:.85rem;min-width:0}
+.rp i{font-style:normal;margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
+.rp.fin i{color:var(--ok);font-weight:700}
+.pl{display:inline-block;width:2rem;border-radius:5px;font-size:.62rem;font-weight:700;line-height:1.55;text-align:center;background:var(--soft);color:var(--faint)}
+.pl.o{background:var(--ok-bg);color:var(--ok)}
+.pl.n{background:var(--no-bg);color:var(--no)}
+.leg{margin:0 0 .6rem;font-size:.8rem;color:var(--muted);line-height:1.9}
+.vue-wrap{overflow-x:auto}
+.vue{border-collapse:collapse;width:100%;min-width:21.5rem}
+.vue th{font-size:.6rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:.3rem .1rem;text-align:center}
+.vue td{padding:.22rem .1rem;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+.vue td .pl{display:block;margin:1px auto}
+.vue td.dt{text-align:left;font-size:.76rem;font-weight:600;white-space:nowrap;padding-right:.3rem}
+.vue td.trou{box-shadow:inset 0 0 0 1.5px var(--no)}
+.vue tr.mois td{border-top:0;padding-top:1rem;text-align:left;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.st{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.35rem;background:var(--faint)}
+.st.ok{background:var(--ok)}
+.st.ko{background:var(--no)}
+
+/* Le formulaire reste en colonne étroite ; la vue d'ensemble prend toute la largeur disponible. */
+.pg > *{width:100%;max-width:40rem;margin-inline:auto}
+.pg > #regie{max-width:78rem}
+.l{display:none}
+@media (min-width:760px){
+  .c{display:none}
+  .l{display:inline}
+  .reps{grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.4rem 1.6rem}
+  .rp{font-size:.92rem}
+  .leg{font-size:.88rem}
+  .vue th{font-size:.74rem;letter-spacing:.06em;padding:.5rem .35rem}
+  .vue td{padding:.4rem .35rem}
+  .vue td.dt{font-size:.92rem;padding-right:1rem}
+  .vue td .pl{width:auto;font-size:.82rem;line-height:1.7;margin:3px 0;padding:0 .5rem;border-radius:6px}
+  .vue tr.mois td{font-size:.74rem;padding-top:1.4rem}
+  .st{width:.6rem;height:.6rem;margin-right:.5rem}
+}
+
+.tabs{display:flex;gap:.4rem}
+.tab{flex:1;font:inherit;font-weight:700;font-size:.95rem;padding:.7rem .5rem;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.blk{margin-top:1.8rem}
+.bt{margin:0 0 .5rem;font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.tot{margin:0 0 .5rem;font-size:.95rem;font-weight:600}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{padding:.55rem 0;border-top:1px solid var(--line);font-size:.92rem}
+.lst li b{display:block;font-weight:600}
+.lst li span{color:var(--muted)}
+.lst li.vide{color:var(--muted)}
+.lst li.alerte b{color:var(--no)}
+.sel{user-select:all;overflow-wrap:anywhere}
+.mini{font:inherit;font-size:.85rem;font-weight:600;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:.45rem .8rem;cursor:pointer}
+.ok-msg{margin-left:.6rem;font-size:.85rem;color:var(--ok);font-weight:600}
+.rp u{text-decoration:none;color:var(--muted);font-size:.78rem;margin-left:.35rem}
+button.pl{font-family:inherit;border:0;cursor:pointer}
+.pl.j{background:var(--ink);color:var(--bg)}
+.pl.n[disabled]{cursor:default}
+.reps{grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
+.rp{white-space:nowrap}
+@media (min-width:760px){ .reps{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))} }
+</style>
+</head>
+<body>
+<main class="pg" lang="fr">
+<header>
+<p class="k">Compagnie Castigat · Andromaque</p>
+<h1>Calendrier des représentations</h1>
+<p class="lead">Résidence de février 2027 et quarante représentations. Merci d'indiquer «&nbsp;dispo&nbsp;» ou «&nbsp;pas&nbsp;dispo&nbsp;» pour chaque date.</p>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Parties de la page" hidden>
+<button type="button" class="tab" id="tab-regie" role="tab" aria-selected="true" aria-controls="regie">Régie</button>
+<button type="button" class="tab" id="tab-form" role="tab" aria-selected="false" aria-controls="f">Formulaire</button>
+</nav>
+<form id="f" novalidate>
+
+<section aria-labelledby="t1">
+<h2 id="t1">Comédien</h2>
+<div class="whos" role="radiogroup" aria-labelledby="t1"><label class="who"><input type="radio" name="comedien" id="qui-0" value="Marie B."><span>Marie B.</span></label><label class="who"><input type="radio" name="comedien" id="qui-1" value="Yann B."><span>Yann B.</span></label><label class="who"><input type="radio" name="comedien" id="qui-2" value="Yann M."><span>Yann M.</span></label><label class="who"><input type="radio" name="comedien" id="qui-3" value="Helena E."><span>Helena E.</span></label><label class="who"><input type="radio" name="comedien" id="qui-4" value="Marion D."><span>Marion D.</span></label><label class="who"><input type="radio" name="comedien" id="qui-5" value="Lorick C."><span>Lorick C.</span></label><label class="who"><input type="radio" name="comedien" id="qui-6" value="David S."><span>David S.</span></label><label class="who"><input type="radio" name="comedien" id="qui-7" value="Denis M."><span>Denis M.</span></label><label class="who"><input type="radio" name="comedien" id="qui-8" value="Matthieu E."><span>Matthieu E.</span></label><label class="who"><input type="radio" name="comedien" id="qui-9" value="Nathalie C."><span>Nathalie C.</span></label><label class="who"><input type="radio" name="comedien" id="qui-10" value="Floriane J."><span>Floriane J.</span></label><label class="who"><input type="radio" name="comedien" id="qui-11" value="Cécile C."><span>Cécile C.</span></label></div>
+</section>
+
+<section aria-labelledby="t2">
+<h2 id="t2">Résidence</h2>
+<p class="sub">Février 2027, Théâtre Stéphane Gildas, de 10h à 16h.</p>
+<fieldset class="row" data-g="res" data-c="Lun. 1er févr." data-m="Février 2027" data-l="lundi 1er février"><legend class="dl"><b>Lundi 1er février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-01" id="res-2027-02-01-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-01" id="res-2027-02-01-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="res" data-c="Jeu. 4 févr." data-m="Février 2027" data-l="jeudi 4 février"><legend class="dl"><b>Jeudi 4 février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-04" id="res-2027-02-04-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-04" id="res-2027-02-04-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="res" data-c="Lun. 8 févr." data-m="Février 2027" data-l="lundi 8 février"><legend class="dl"><b>Lundi 8 février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-08" id="res-2027-02-08-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-08" id="res-2027-02-08-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="res" data-c="Jeu. 11 févr." data-m="Février 2027" data-l="jeudi 11 février"><legend class="dl"><b>Jeudi 11 février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-11" id="res-2027-02-11-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-11" id="res-2027-02-11-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="res" data-c="Lun. 15 févr." data-m="Février 2027" data-l="lundi 15 février"><legend class="dl"><b>Lundi 15 février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-15" id="res-2027-02-15-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-15" id="res-2027-02-15-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="res" data-c="Jeu. 18 févr." data-m="Février 2027" data-l="jeudi 18 février"><legend class="dl"><b>Jeudi 18 février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-18" id="res-2027-02-18-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-18" id="res-2027-02-18-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="res" data-c="Jeu. 25 févr." data-m="Février 2027" data-l="jeudi 25 février"><legend class="dl"><b>Jeudi 25 février</b><span>10h-16h</span></legend><div class="seg"><label class="ok"><input type="radio" name="res-2027-02-25" id="res-2027-02-25-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="res-2027-02-25" id="res-2027-02-25-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset>
+<p class="cnt" id="cnt-res">0 journée renseignée sur 7</p>
+</section>
+
+<section aria-labelledby="t3">
+<h2 id="t3">Représentations</h2>
+<p class="sub">Comédie Saint-Michel, du 29 avril 2027 au 2 janvier 2028.</p>
+<p class="mo">Avril 2027</p><fieldset class="row" data-g="rep" data-c="Jeu. 29 avr." data-m="Avril 2027" data-l="jeudi 29 avril"><legend class="dl"><b>Jeudi 29 avril</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-04-29" id="rep-2027-04-29-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-04-29" id="rep-2027-04-29-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Mai 2027</p><fieldset class="row" data-g="rep" data-c="Dim. 2 mai" data-m="Mai 2027" data-l="dimanche 2 mai"><legend class="dl"><b>Dimanche 2 mai</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-02" id="rep-2027-05-02-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-02" id="rep-2027-05-02-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 6 mai" data-m="Mai 2027" data-l="jeudi 6 mai"><legend class="dl"><b>Jeudi 6 mai</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-06" id="rep-2027-05-06-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-06" id="rep-2027-05-06-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 9 mai" data-m="Mai 2027" data-l="dimanche 9 mai"><legend class="dl"><b>Dimanche 9 mai</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-09" id="rep-2027-05-09-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-09" id="rep-2027-05-09-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 13 mai" data-m="Mai 2027" data-l="jeudi 13 mai"><legend class="dl"><b>Jeudi 13 mai</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-13" id="rep-2027-05-13-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-13" id="rep-2027-05-13-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 16 mai" data-m="Mai 2027" data-l="dimanche 16 mai"><legend class="dl"><b>Dimanche 16 mai</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-16" id="rep-2027-05-16-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-16" id="rep-2027-05-16-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 20 mai" data-m="Mai 2027" data-l="jeudi 20 mai"><legend class="dl"><b>Jeudi 20 mai</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-20" id="rep-2027-05-20-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-20" id="rep-2027-05-20-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 23 mai" data-m="Mai 2027" data-l="dimanche 23 mai"><legend class="dl"><b>Dimanche 23 mai</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-23" id="rep-2027-05-23-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-23" id="rep-2027-05-23-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 27 mai" data-m="Mai 2027" data-l="jeudi 27 mai"><legend class="dl"><b>Jeudi 27 mai</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-27" id="rep-2027-05-27-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-27" id="rep-2027-05-27-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 30 mai" data-m="Mai 2027" data-l="dimanche 30 mai"><legend class="dl"><b>Dimanche 30 mai</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-05-30" id="rep-2027-05-30-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-05-30" id="rep-2027-05-30-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Juin 2027</p><fieldset class="row" data-g="rep" data-c="Jeu. 3 juin" data-m="Juin 2027" data-l="jeudi 3 juin"><legend class="dl"><b>Jeudi 3 juin</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-03" id="rep-2027-06-03-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-03" id="rep-2027-06-03-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 6 juin" data-m="Juin 2027" data-l="dimanche 6 juin"><legend class="dl"><b>Dimanche 6 juin</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-06" id="rep-2027-06-06-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-06" id="rep-2027-06-06-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 10 juin" data-m="Juin 2027" data-l="jeudi 10 juin"><legend class="dl"><b>Jeudi 10 juin</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-10" id="rep-2027-06-10-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-10" id="rep-2027-06-10-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 13 juin" data-m="Juin 2027" data-l="dimanche 13 juin"><legend class="dl"><b>Dimanche 13 juin</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-13" id="rep-2027-06-13-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-13" id="rep-2027-06-13-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 17 juin" data-m="Juin 2027" data-l="jeudi 17 juin"><legend class="dl"><b>Jeudi 17 juin</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-17" id="rep-2027-06-17-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-17" id="rep-2027-06-17-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 20 juin" data-m="Juin 2027" data-l="dimanche 20 juin"><legend class="dl"><b>Dimanche 20 juin</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-20" id="rep-2027-06-20-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-20" id="rep-2027-06-20-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Jeu. 24 juin" data-m="Juin 2027" data-l="jeudi 24 juin"><legend class="dl"><b>Jeudi 24 juin</b><span>19h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-24" id="rep-2027-06-24-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-24" id="rep-2027-06-24-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 27 juin" data-m="Juin 2027" data-l="dimanche 27 juin"><legend class="dl"><b>Dimanche 27 juin</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-06-27" id="rep-2027-06-27-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-06-27" id="rep-2027-06-27-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Septembre 2027</p><fieldset class="row" data-g="rep" data-c="Dim. 5 sept." data-m="Septembre 2027" data-l="dimanche 5 septembre"><legend class="dl"><b>Dimanche 5 septembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-09-05" id="rep-2027-09-05-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-09-05" id="rep-2027-09-05-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 12 sept." data-m="Septembre 2027" data-l="dimanche 12 septembre"><legend class="dl"><b>Dimanche 12 septembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-09-12" id="rep-2027-09-12-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-09-12" id="rep-2027-09-12-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 19 sept." data-m="Septembre 2027" data-l="dimanche 19 septembre"><legend class="dl"><b>Dimanche 19 septembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-09-19" id="rep-2027-09-19-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-09-19" id="rep-2027-09-19-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 26 sept." data-m="Septembre 2027" data-l="dimanche 26 septembre"><legend class="dl"><b>Dimanche 26 septembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-09-26" id="rep-2027-09-26-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-09-26" id="rep-2027-09-26-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Octobre 2027</p><fieldset class="row" data-g="rep" data-c="Dim. 3 oct." data-m="Octobre 2027" data-l="dimanche 3 octobre"><legend class="dl"><b>Dimanche 3 octobre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-10-03" id="rep-2027-10-03-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-10-03" id="rep-2027-10-03-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 10 oct." data-m="Octobre 2027" data-l="dimanche 10 octobre"><legend class="dl"><b>Dimanche 10 octobre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-10-10" id="rep-2027-10-10-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-10-10" id="rep-2027-10-10-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 17 oct." data-m="Octobre 2027" data-l="dimanche 17 octobre"><legend class="dl"><b>Dimanche 17 octobre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-10-17" id="rep-2027-10-17-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-10-17" id="rep-2027-10-17-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 24 oct." data-m="Octobre 2027" data-l="dimanche 24 octobre"><legend class="dl"><b>Dimanche 24 octobre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-10-24" id="rep-2027-10-24-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-10-24" id="rep-2027-10-24-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Mar. 26 oct." data-m="Octobre 2027" data-l="mardi 26 octobre"><legend class="dl"><b>Mardi 26 octobre</b><span>17h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-10-26" id="rep-2027-10-26-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-10-26" id="rep-2027-10-26-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 31 oct." data-m="Octobre 2027" data-l="dimanche 31 octobre"><legend class="dl"><b>Dimanche 31 octobre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-10-31" id="rep-2027-10-31-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-10-31" id="rep-2027-10-31-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Novembre 2027</p><fieldset class="row" data-g="rep" data-c="Mar. 2 nov." data-m="Novembre 2027" data-l="mardi 2 novembre"><legend class="dl"><b>Mardi 2 novembre</b><span>17h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-11-02" id="rep-2027-11-02-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-11-02" id="rep-2027-11-02-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 7 nov." data-m="Novembre 2027" data-l="dimanche 7 novembre"><legend class="dl"><b>Dimanche 7 novembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-11-07" id="rep-2027-11-07-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-11-07" id="rep-2027-11-07-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 14 nov." data-m="Novembre 2027" data-l="dimanche 14 novembre"><legend class="dl"><b>Dimanche 14 novembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-11-14" id="rep-2027-11-14-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-11-14" id="rep-2027-11-14-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 21 nov." data-m="Novembre 2027" data-l="dimanche 21 novembre"><legend class="dl"><b>Dimanche 21 novembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-11-21" id="rep-2027-11-21-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-11-21" id="rep-2027-11-21-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 28 nov." data-m="Novembre 2027" data-l="dimanche 28 novembre"><legend class="dl"><b>Dimanche 28 novembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-11-28" id="rep-2027-11-28-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-11-28" id="rep-2027-11-28-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Décembre 2027</p><fieldset class="row" data-g="rep" data-c="Dim. 5 déc." data-m="Décembre 2027" data-l="dimanche 5 décembre"><legend class="dl"><b>Dimanche 5 décembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-12-05" id="rep-2027-12-05-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-12-05" id="rep-2027-12-05-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 12 déc." data-m="Décembre 2027" data-l="dimanche 12 décembre"><legend class="dl"><b>Dimanche 12 décembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-12-12" id="rep-2027-12-12-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-12-12" id="rep-2027-12-12-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 19 déc." data-m="Décembre 2027" data-l="dimanche 19 décembre"><legend class="dl"><b>Dimanche 19 décembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-12-19" id="rep-2027-12-19-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-12-19" id="rep-2027-12-19-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Mar. 21 déc." data-m="Décembre 2027" data-l="mardi 21 décembre"><legend class="dl"><b>Mardi 21 décembre</b><span>17h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-12-21" id="rep-2027-12-21-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-12-21" id="rep-2027-12-21-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Dim. 26 déc." data-m="Décembre 2027" data-l="dimanche 26 décembre"><legend class="dl"><b>Dimanche 26 décembre</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-12-26" id="rep-2027-12-26-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-12-26" id="rep-2027-12-26-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><fieldset class="row" data-g="rep" data-c="Mar. 28 déc." data-m="Décembre 2027" data-l="mardi 28 décembre"><legend class="dl"><b>Mardi 28 décembre</b><span>17h30</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2027-12-28" id="rep-2027-12-28-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2027-12-28" id="rep-2027-12-28-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset><p class="mo">Janvier 2028</p><fieldset class="row" data-g="rep" data-c="Dim. 2 janv." data-m="Janvier 2028" data-l="dimanche 2 janvier"><legend class="dl"><b>Dimanche 2 janvier</b><span>18h</span></legend><div class="seg"><label class="ok"><input type="radio" name="rep-2028-01-02" id="rep-2028-01-02-o" value="dispo"><span>Dispo</span></label><label class="no"><input type="radio" name="rep-2028-01-02" id="rep-2028-01-02-n" value="pas dispo"><span>Pas dispo</span></label></div></fieldset>
+<p class="cnt" id="cnt-rep">0 date renseignée sur 40</p>
+</section>
+
+<section aria-labelledby="t4">
+<h2 id="t4">Envoi</h2>
+<label class="lb" for="precision">Précision (facultatif)</label>
+<textarea id="precision" name="precision" rows="2"></textarea>
+<p class="msg" id="msg" role="status">Les réponses s'enregistrent au fur et à mesure. La validation est possible une fois toutes les dates renseignées.</p>
+<button type="submit" class="btn" id="go">Valider mes disponibilités</button>
+<div class="done" id="done" hidden>
+<p class="rk" id="done-t">Réponse enregistrée</p>
+<pre id="txt"></pre>
+<p class="hint" id="done-h"></p>
+</div>
+</section>
+</form>
+<section id="regie" aria-labelledby="t5" hidden>
+<h2 id="t5">Régie</h2>
+<p class="sub">Réservé à la mise en scène. Les comédiens ne voient pas cette partie.</p>
+
+<div class="blk">
+<h3 class="bt">Réponses</h3>
+<p class="tot" id="tot">Aucune réponse pour l'instant.</p>
+<div class="reps" id="reps"></div>
+<button type="button" class="mini" id="relance">Copier les noms à relancer</button>
+<span class="ok-msg" id="relance-ok" role="status"></span>
+</div>
+
+<div class="blk">
+<h3 class="bt">Dates à régler</h3>
+<ul class="lst" id="pb"><li class="vide">Aucune date bloquée pour l'instant.</li></ul>
+</div>
+
+<div class="blk">
+<h3 class="bt">Précisions des comédiens</h3>
+<ul class="lst" id="notes"><li class="vide">Aucune précision pour l'instant.</li></ul>
+</div>
+
+<div class="blk">
+<h3 class="bt">Distribution par date</h3>
+<p class="leg"><span class="pl o">AB</span> dispo <span class="pl n">AB</span> pas dispo <span class="pl">AB</span> pas de réponse <span class="pl j">AB</span> joue ce jour-là. Sur une représentation, toucher un prénom l'attribue à la date, un seul comédien par rôle. Un rôle encadré en rouge n'a personne.</p>
+<p class="tot" id="dist-tot"></p>
+<div class="vue-wrap"><table class="vue" id="vue"><caption class="vh">Disponibilités et distribution par date et par rôle</caption></table></div>
+</div>
+
+<div class="blk">
+<h3 class="bt">Liens</h3>
+<ul class="lst">
+<li><b>À envoyer aux comédiens</b><span class="sel" id="lien-com">https://academy.compagnie-castigat.com/calendrier-andromaque.html</span></li>
+<li><b>Pour la régie</b><span class="sel" id="lien-reg">https://academy.compagnie-castigat.com/calendrier-andromaque.html#regie</span></li>
+</ul>
+</div>
+</section>
+<footer class="ft">Compagnie Castigat Ridendo Mores</footer>
+</main>
+<script>
+(function(){
+  var KEY='calendrier-andromaque-v4';
+  var SUPA='https://ewvzcagorcsimdljazkn.supabase.co', CLE='sb_publishable_cXOU-pPxOR5zX-fX60AooA_ZvynKw9I', TABLE='andromaque_calendrier';
+  var EN_LIGNE=/(^|\.)compagnie-castigat\.com$|\.netlify\.app$|\.github\.io$/.test(location.hostname);
+  var REGIE=!EN_LIGNE||location.hash==='#regie';
+  var DIST='__distribution__';
+  var ROLES=[['Andromaque','Andr.',['Marie B.','Adèle']],['Pyrrhus','Pyrr.',['Yann B.','Yann M.']],['Hermione','Herm.',['Helena E.','Marion D.']],
+             ['Oreste','Ores.',['Lorick C.','David S.']],['Pylade / Phœnix','Pyl.',['Denis M.','Matthieu E.']],
+             ['Céphise','Céph.',['Nathalie C.','Floriane J.']],['Cléone','Cléo.',['Cécile C.']]];
+  var TOUJOURS={'Adèle':1};
+  var form=document.getElementById('f'), regie=document.getElementById('regie'), rows=[].slice.call(document.querySelectorAll('.row'));
+  var whoR=[].slice.call(document.querySelectorAll('input[name="comedien"]'));
+  var note=document.getElementById('precision'), msg=document.getElementById('msg'), go=document.getElementById('go');
+  var done=document.getElementById('done'), txt=document.getElementById('txt'), doneT=document.getElementById('done-t'), doneH=document.getElementById('done-h');
+  var msgBase=msg.textContent, DATA={}, timers={};
+  var TOTAL=rows.length;
+  function cur(){var r=whoR.filter(function(x){return x.checked;})[0];return r?r.value:'';}
+  function cle(row){return row.querySelector('input').name;}
+  function plural(n,un,pl){return n+' '+(n>1?pl:un);}
+  function ini(n){return n.replace(/[^A-ZÀ-Ý]/g,'').slice(0,2)||n.slice(0,2).toUpperCase();}
+  function fiche(n){if(!DATA[n])DATA[n]={reponses:{},note:'',valide:false};return DATA[n];}
+  function el(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;if(t!=null)e.textContent=t;return e;}
+  function deux(e,court,long){e.appendChild(el('span','c',court));e.appendChild(el('span','l',long));}
+  function dire(t,c){msg.textContent=t;msg.className='msg'+(c?' '+c:'');}
+  function dateLongue(row){return row.querySelector('.dl b').textContent+' · '+row.querySelector('.dl span').textContent;}
+
+  function remplir(n){
+    var d=n?fiche(n):{reponses:{},note:''};
+    rows.forEach(function(row){var v=d.reponses[cle(row)];
+      [].forEach.call(row.querySelectorAll('input'),function(i){i.checked=(i.value===v);}); row.classList.remove('miss');});
+    note.value=d.note||''; done.hidden=true;
+  }
+  function compter(){
+    var c={res:0,rep:0};
+    rows.forEach(function(row){if(row.querySelector('input:checked'))c[row.getAttribute('data-g')]++;});
+    var a=document.getElementById('cnt-res'), b=document.getElementById('cnt-rep');
+    a.textContent=plural(c.res,'journée renseignée','journées renseignées')+' sur 7'; a.classList.toggle('full',c.res===7);
+    b.textContent=plural(c.rep,'date renseignée','dates renseignées')+' sur 40'; b.classList.toggle('full',c.rep===40);
+  }
+  function resume(n){
+    var d=fiche(n), off={res:[],rep:[]};
+    rows.forEach(function(row){if(d.reponses[cle(row)]==='pas dispo')off[row.getAttribute('data-g')].push(row.getAttribute('data-l'));});
+    var t='Comédien : '+n+'\nRésidence, pas dispo : '+(off.res.length?off.res.join(', '):'aucune date')+'\nReprésentations, pas dispo : '+(off.rep.length?off.rep.join(', '):'aucune date');
+    if(d.note) t+='\nPrécision : '+d.note;
+    return t;
+  }
+
+  /* Enregistrement : base de la compagnie quand la page est en ligne, cet appareil sinon. */
+  function api(method,qs,body,prefer){
+    var h={'apikey':CLE,'Authorization':'Bearer '+CLE,'Content-Type':'application/json'}; if(prefer)h.Prefer=prefer;
+    return fetch(SUPA+'/rest/v1/'+TABLE+(qs||''),{method:method,headers:h,body:body?JSON.stringify(body):undefined});
+  }
+  function charger(){
+    if(!EN_LIGNE)return Promise.resolve();
+    return api('GET','?select=comedien,reponses,note,valide').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(l){l.forEach(function(x){ if(timers[x.comedien])return;
+        DATA[x.comedien]={reponses:x.reponses||{},note:x.note||'',valide:!!x.valide}; }); });
+  }
+  function pousser(n){
+    var d=fiche(n);
+    return api('POST','?on_conflict=comedien',{comedien:n,reponses:d.reponses,note:d.note,valide:d.valide,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal')
+      .then(function(r){if(!r.ok)throw new Error(r.status);});
+  }
+  function local(){try{localStorage.setItem(KEY,JSON.stringify(EN_LIGNE?{n:cur()}:{n:cur(),data:DATA}));}catch(e){}}
+  function garder(n,silence){
+    local();
+    if(!EN_LIGNE||!n)return;
+    clearTimeout(timers[n]);
+    timers[n]=setTimeout(function(){delete timers[n]; pousser(n).then(function(){ if(!silence&&done.hidden)dire('Enregistré.','sav'); },
+      function(){ if(silence){document.getElementById('dist-tot').textContent='Enregistrement impossible pour le moment. Vérifier la connexion.';} else dire('Enregistrement impossible pour le moment. Vérifier la connexion.','err'); });},700);
+  }
+
+  /* Régie : réponses, dates à régler, précisions, distribution. */
+  function etatDe(n,k){return TOUJOURS[n]?'dispo':(DATA[n]&&DATA[n].reponses[k])||'';}
+  function vue(){
+    if(!REGIE)return;
+    var dist=fiche(DIST).reponses, joue={}, valides=0, encours=0;
+    rows.forEach(function(row){ if(row.getAttribute('data-g')!=='rep')return; var a=dist[cle(row)]||{}; Object.keys(a).forEach(function(r){joue[a[r]]=(joue[a[r]]||0)+1;}); });
+
+    var reps=document.getElementById('reps'); reps.textContent='';
+    ROLES.forEach(function(ro){ro[2].forEach(function(n){
+      var d=DATA[n], k=d?Object.keys(d.reponses).length:0, s=el('span','rp'+(d&&d.valide?' fin':''));
+      s.appendChild(el('span','pl'+(k||TOUJOURS[n]?' o':''),ini(n))); s.appendChild(document.createTextNode(n));
+      if(joue[n])s.appendChild(el('u',null,plural(joue[n],'date','dates')));
+      s.appendChild(el('i',null,TOUJOURS[n]?'':(d&&d.valide?'validé':k?k+' / '+TOTAL:'pas commencé')));
+      if(!TOUJOURS[n]){ if(d&&d.valide)valides++; else if(k)encours++; }
+      reps.appendChild(s);
+    });});
+    var nb=0; ROLES.forEach(function(ro){ro[2].forEach(function(n){if(!TOUJOURS[n])nb++;});});
+    document.getElementById('tot').textContent=plural(valides,'réponse validée','réponses validées')+' sur '+nb+', '+encours+' en cours, '+(nb-valides-encours)+' pas commencées.';
+
+    var notes=document.getElementById('notes'); notes.textContent='';
+    Object.keys(DATA).forEach(function(n){ if(n===DIST||!DATA[n].note)return; var li=el('li'); li.appendChild(el('b',null,n)); li.appendChild(el('span',null,DATA[n].note)); notes.appendChild(li); });
+    if(!notes.firstChild)notes.appendChild(el('li','vide','Aucune précision pour l\'instant.'));
+
+    var t=document.getElementById('vue'), cap=t.querySelector('caption'), pb=document.getElementById('pb'); pb.textContent='';
+    while(t.lastChild&&t.lastChild!==cap)t.removeChild(t.lastChild);
+    var th=el('thead'), tr=el('tr'), c0=el('th',null,'Date'); c0.scope='col'; c0.style.textAlign='left'; tr.appendChild(c0);
+    ROLES.forEach(function(ro){var h=el('th'); h.scope='col'; deux(h,ro[1],ro[0]); tr.appendChild(h);});
+    th.appendChild(tr); t.appendChild(th);
+    var tb=el('tbody'), mois='', completes=0;
+    rows.forEach(function(row){
+      var rep=row.getAttribute('data-g')==='rep', m=rep?row.getAttribute('data-m'):'Résidence, février 2027';
+      if(m!==mois){mois=m; var mr=el('tr','mois'), mc=el('td',null,m); mc.colSpan=ROLES.length+1; mr.appendChild(mc); tb.appendChild(mr);}
+      var k=cle(row), r=el('tr'), dt=el('td','dt'), st=el('span','st'), choisis=dist[k]||{}, trous=[], absents=[], attribues=0, reponses=0, attendus=0;
+      dt.appendChild(st); deux(dt,row.getAttribute('data-c'),dateLongue(row)); r.appendChild(dt);
+      ROLES.forEach(function(ro){
+        var td=el('td'), la=0, non=0;
+        ro[2].forEach(function(n){
+          var v=etatDe(n,k), p=el(rep?'button':'span','pl'+(v==='dispo'?' o':v==='pas dispo'?' n':''));
+          deux(p,ini(n),n); p.title=n+' : '+(v||'pas de réponse');
+          if(v==='dispo')la++; if(v==='pas dispo'){non++; absents.push(n);}
+          if(!TOUJOURS[n]){attendus++; if(v)reponses++;}
+          if(rep){
+            p.type='button';
+            if(choisis[ro[0]]===n){p.className+=' j'; p.setAttribute('aria-pressed','true'); p.title=n+' joue ce jour-là';} else p.setAttribute('aria-pressed','false');
+            if(v==='pas dispo'&&choisis[ro[0]]!==n)p.disabled=true;
+            p.addEventListener('click',function(){
+              var a=fiche(DIST).reponses[k]||(fiche(DIST).reponses[k]={});
+              if(a[ro[0]]===n)delete a[ro[0]]; else a[ro[0]]=n;
+              if(!Object.keys(a).length)delete fiche(DIST).reponses[k];
+              garder(DIST,true); vue();
+            });
+          }
+          td.appendChild(p);
+        });
+        if(choisis[ro[0]])attribues++;
+        if(!la&&non===ro[2].length){trous.push(ro[0]); td.className='trou';}
+        r.appendChild(td);
+      });
+      var li;
+      if(rep){
+        if(trous.length){st.className='st ko'; li=el('li','alerte'); li.appendChild(el('b',null,dateLongue(row))); li.appendChild(el('span',null,'Personne pour : '+trous.join(', '))); pb.appendChild(li);}
+        else if(attribues===ROLES.length){st.className='st ok'; completes++;}
+      }else{
+        if(absents.length){st.className='st ko'; li=el('li','alerte'); li.appendChild(el('b',null,dateLongue(row))); li.appendChild(el('span',null,(absents.length>1?'Absents : ':'Absent : ')+absents.join(', '))); pb.appendChild(li);}
+        else if(reponses===attendus){st.className='st ok';}
+      }
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+    if(!pb.firstChild)pb.appendChild(el('li','vide','Aucune date bloquée pour l\'instant.'));
+    document.getElementById('dist-tot').textContent='Distribution complète : '+completes+' sur 40 représentations.';
+  }
+
+  /* Onglets, visibles seulement pour la régie. */
+  var tabs=document.getElementById('tabs'), tR=document.getElementById('tab-regie'), tF=document.getElementById('tab-form');
+  function onglet(n){ if(!REGIE)return; regie.hidden=(n!=='regie'); form.hidden=(n==='regie'); tR.setAttribute('aria-selected',String(n==='regie')); tF.setAttribute('aria-selected',String(n!=='regie')); if(n==='regie')vue(); }
+  tR.addEventListener('click',function(){onglet('regie');}); tF.addEventListener('click',function(){onglet('form');});
+  document.getElementById('relance').addEventListener('click',function(){
+    var l=[]; ROLES.forEach(function(ro){ro[2].forEach(function(n){ if(!TOUJOURS[n]&&!(DATA[n]&&DATA[n].valide))l.push(n); });});
+    var ok=document.getElementById('relance-ok'), t=l.join(', ');
+    if(!l.length){ok.textContent='Tout le monde a validé.';return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){ok.textContent='Copié : '+t;},function(){ok.textContent=t;});}else ok.textContent=t;
+  });
+
+  whoR.forEach(function(r){r.addEventListener('change',function(){ dire(msgBase,''); remplir(cur()); compter(); local(); });});
+  rows.forEach(function(row){row.addEventListener('change',function(ev){
+    var n=cur();
+    if(!n){ev.target.checked=false; dire('Choisir d\'abord le comédien, en haut de la page.','err'); document.getElementById('t1').scrollIntoView({block:'center'}); return;}
+    var d=fiche(n); d.reponses[cle(row)]=ev.target.value; d.valide=false; row.classList.remove('miss');
+    if(msg.classList.contains('err'))dire(msgBase,'');
+    compter(); garder(n);
+  });});
+  note.addEventListener('input',function(){var n=cur(); if(!n)return; fiche(n).note=note.value.trim(); garder(n);});
+
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var n=cur(), manque=rows.filter(function(row){return !row.querySelector('input:checked');});
+    if(!n||manque.length){
+      manque.forEach(function(r){r.classList.add('miss');});
+      dire((!n?'Le comédien n\'est pas choisi. ':'')+(manque.length?('Il reste '+plural(manque.length,'date','dates')+' à renseigner.'):''),'err');
+      (!n?document.getElementById('t1'):manque[0]).scrollIntoView({block:'center'});
+      return;
+    }
+    var d=fiche(n); d.valide=true; clearTimeout(timers[n]); delete timers[n];
+    function fini(titre,attente,aide){doneT.textContent=titre; doneT.classList.toggle('wait',attente); txt.textContent=resume(n); doneH.textContent=aide; done.hidden=false; done.scrollIntoView({block:'nearest'});}
+    local();
+    if(!EN_LIGNE){fini('Aperçu',true,'Les réponses restent sur cet appareil. Elles seront enregistrées pour de bon quand la page sera en ligne.'); return;}
+    go.disabled=true; go.textContent='Enregistrement…';
+    pousser(n).then(function(){dire('Enregistré.','sav'); fini('Réponse enregistrée',false,'Pour modifier une réponse, il suffit de la changer et de valider à nouveau.');},
+      function(){d.valide=false; fini('L\'envoi n\'a pas abouti',true,'Vérifier la connexion et réessayer.');})
+      .then(function(){go.disabled=false; go.textContent='Valider mes disponibilités';});
+  });
+
+  var s=null; try{s=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(s&&s.data&&!EN_LIGNE)DATA=s.data;
+  function demarrer(){
+    if(s&&s.n&&!cur()){whoR.forEach(function(r){r.checked=(r.value===s.n);});}
+    remplir(cur()); compter(); vue();
+  }
+  if(REGIE){tabs.hidden=false; onglet('regie');}
+  demarrer();
+  charger().then(demarrer,function(){ if(EN_LIGNE)dire('Connexion impossible pour le moment. Les réponses ne sont pas enregistrées.','err'); });
+  if(REGIE&&EN_LIGNE)setInterval(function(){charger().then(function(){ if(!regie.hidden)vue(); },function(){});},20000);
+})();
+</script>
+</body>
+</html>
