@@ -109,6 +109,22 @@ pre{margin:0;font-family:var(--body);font-size:.92rem;line-height:1.5;white-spac
 }
 
 .tabs{display:flex;gap:.4rem}
+.dz-who{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 1.2rem}
+.dz-who button{font:inherit;font-size:.85rem;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:.35rem .75rem;background:var(--bg);color:var(--ink);cursor:pointer}
+.dz-who button[aria-pressed="true"]{background:var(--joue);border-color:var(--joue);color:#fff}
+.dz-date{border-top:1px solid var(--line);padding:.8rem 0}
+.dz-date h3{margin:0 0 .45rem;font-size:1rem;font-weight:700}
+.dz-date h3 span{font-weight:500;color:var(--muted);font-size:.85rem;margin-left:.4rem}
+.dz-date.moi h3{color:var(--joue)}
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.3rem .8rem;margin:0}
+.dz-grid div{display:flex;flex-direction:column;padding:.3rem .5rem;border-radius:6px}
+.dz-grid dt{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dz-grid dd{margin:0;font-weight:600;font-size:.95rem}
+.dz-grid div.moi{background:var(--joue-bg)}
+.dz-grid div.moi dd{color:var(--joue)}
+.dz-grid dd.vide{color:var(--faint);font-weight:500;font-style:italic}
+.dz-mois{margin:1.6rem 0 .2rem;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dz-tot{margin:0 0 .4rem;font-weight:600;color:var(--joue)}
 .tab{flex:1;font:inherit;font-weight:700;font-size:.95rem;padding:.7rem .5rem;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 .tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .blk{margin-top:1.8rem}
@@ -143,6 +159,14 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
 <button type="button" class="tab" id="tab-regie" role="tab" aria-selected="true" aria-controls="regie">Régie</button>
 <button type="button" class="tab" id="tab-form" role="tab" aria-selected="false" aria-controls="f">Formulaire</button>
 </nav>
+<section id="distrib" aria-labelledby="t6" hidden>
+<h2 id="t6">Qui joue quand</h2>
+<p class="sub">Touche ton prénom : tes soirs s'affichent en bleu.</p>
+<div class="dz-who" id="dz-who"></div>
+<p class="dz-tot" id="dz-tot" hidden></p>
+<div id="dz-list"><p class="sub">Chargement…</p></div>
+<p class="sub" style="margin-top:1.6rem">Les dates de septembre à janvier arriveront plus tard.</p>
+</section>
 <form id="f" novalidate>
 
 <section aria-labelledby="t1">
@@ -222,7 +246,8 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
   var KEY='calendrier-andromaque-v4';
   var SUPA='https://ewvzcagorcsimdljazkn.supabase.co', CLE='sb_publishable_cXOU-pPxOR5zX-fX60AooA_ZvynKw9I', TABLE='andromaque_calendrier';
   var EN_LIGNE=/(^|\.)compagnie-castigat\.com$|\.netlify\.app$|\.github\.io$/.test(location.hostname);
-  var REGIE=!EN_LIGNE||location.hash==='#regie';
+  var TROUPE=location.hash==='#distribution';
+  var REGIE=!TROUPE&&(!EN_LIGNE||location.hash==='#regie');
   window.addEventListener('hashchange',function(){location.reload();});
   var DIST='__distribution__';
   var ROLES=[['Andromaque','Andr.',['Marie B.','Adèle']],['Pyrrhus','Pyrr.',['Yann B.','Yann M.']],['Hermione','Herm.',['Helena E.','Marion D.']],
@@ -377,6 +402,43 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
     document.getElementById('dist-tot').textContent='Distribution complète : '+completes+' sur 40 représentations.';
   }
 
+  /* Distribution pour la troupe : lecture seule, uniquement qui joue. */
+  var dzMoi='';
+  try{dzMoi=localStorage.getItem(KEY+'-moi')||'';}catch(e){}
+  function distribution(){
+    if(!TROUPE)return;
+    var dist=(DATA[DIST]&&DATA[DIST].reponses)||{}, who=document.getElementById('dz-who'), list=document.getElementById('dz-list'), mois='', nb=0;
+    who.textContent='';
+    ROLES.forEach(function(ro){ro[2].forEach(function(n){
+      var b=el('button',null,n); b.type='button'; b.setAttribute('aria-pressed',String(n===dzMoi));
+      b.addEventListener('click',function(){dzMoi=(dzMoi===n?'':n); try{localStorage.setItem(KEY+'-moi',dzMoi);}catch(e){} distribution();});
+      who.appendChild(b);
+    });});
+    list.textContent='';
+    rows.forEach(function(row){
+      if(row.getAttribute('data-g')!=='rep')return;
+      var a=dist[cle(row)]; if(!a||!Object.keys(a).length)return;
+      var m=row.getAttribute('data-m'); if(m!==mois){mois=m; list.appendChild(el('p','dz-mois',m));}
+      var box=el('div','dz-date'), h=el('h3',null,row.querySelector('.dl b').textContent); h.appendChild(el('span',null,row.querySelector('.dl span').textContent));
+      var dl=el('dl','dz-grid'), moi=false;
+      ROLES.forEach(function(ro){
+        var n=a[ro[0]]||'', c=el('div',n&&n===dzMoi?'moi':null); if(n&&n===dzMoi)moi=true;
+        c.appendChild(el('dt',null,ro[0])); c.appendChild(el('dd',n?null:'vide',n||'à confirmer')); dl.appendChild(c);
+      });
+      if(moi){box.className+=' moi'; nb++;}
+      box.appendChild(h); box.appendChild(dl); list.appendChild(box);
+    });
+    if(!list.firstChild)list.appendChild(el('p','sub','La distribution arrive bientôt.'));
+    var t=document.getElementById('dz-tot');
+    if(dzMoi){t.textContent=dzMoi+' : '+plural(nb,'représentation','représentations')+' pour l\'instant.'; t.hidden=false;} else t.hidden=true;
+  }
+  if(TROUPE){
+    form.hidden=true; document.getElementById('distrib').hidden=false;
+    document.querySelector('h1').textContent='Distribution';
+    document.querySelector('.lead').textContent='Les soirs de jeu de chacun, d\'avril à juin 2027, à la Comédie Saint-Michel.';
+    document.title='Distribution · Andromaque';
+  }
+
   /* Onglets, visibles seulement pour la régie. */
   var tabs=document.getElementById('tabs'), tR=document.getElementById('tab-regie'), tF=document.getElementById('tab-form');
   function onglet(n){ if(!REGIE)return; regie.hidden=(n!=='regie'); form.hidden=(n==='regie'); tR.setAttribute('aria-selected',String(n==='regie')); tF.setAttribute('aria-selected',String(n!=='regie')); if(n==='regie')vue(); }
@@ -421,7 +483,7 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
   if(s&&s.data&&!EN_LIGNE)DATA=s.data;
   function demarrer(){
     if(s&&s.n&&!cur()){whoR.forEach(function(r){r.checked=(r.value===s.n);});}
-    remplir(cur()); compter(); vue();
+    remplir(cur()); compter(); vue(); distribution();
   }
   if(REGIE){tabs.hidden=false; onglet('regie');}
   demarrer();
