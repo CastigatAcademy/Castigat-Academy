@@ -403,11 +403,13 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
   }
 
   /* Distribution pour la troupe : lecture seule, uniquement qui joue. */
+  var DZ_SECOURS={"rep-2027-04-29":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-05-02":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Marion D.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Floriane J.","Cléone":"Célia G."},"rep-2027-05-06":{"Andromaque":"Marie B.","Pyrrhus":"Yann M.","Hermione":"Helena E.","Oreste":"David S.","Pylade / Phœnix":"Matthieu E.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-05-09":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-05-13":{"Andromaque":"Adèle","Pyrrhus":"Yann M.","Hermione":"Marion D.","Oreste":"Lorick C.","Pylade / Phœnix":"Matthieu E.","Céphise":"Floriane J.","Cléone":"Célia G."},"rep-2027-05-16":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"David S.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Célia G."},"rep-2027-05-20":{"Andromaque":"Adèle","Pyrrhus":"Yann B.","Hermione":"Marion D.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Floriane J.","Cléone":"Cécile C."},"rep-2027-05-23":{"Andromaque":"Marie B.","Pyrrhus":"Yann M.","Hermione":"Marion D.","Oreste":"David S.","Pylade / Phœnix":"Matthieu E.","Céphise":"Floriane J.","Cléone":"Célia G."},"rep-2027-05-27":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-05-30":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-06-03":{"Andromaque":"Marie B.","Pyrrhus":"Yann M.","Hermione":"Marion D.","Oreste":"David S.","Pylade / Phœnix":"Matthieu E.","Céphise":"Floriane J.","Cléone":"Célia G."},"rep-2027-06-06":{"Andromaque":"Adèle","Pyrrhus":"Yann M.","Hermione":"Marion D.","Oreste":"David S.","Pylade / Phœnix":"Matthieu E.","Céphise":"Floriane J.","Cléone":"Célia G."},"rep-2027-06-10":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-06-13":{"Andromaque":"Marie B.","Pyrrhus":"Yann M.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Matthieu E.","Céphise":"Nathalie C.","Cléone":"Célia G."},"rep-2027-06-17":{"Andromaque":"Marie B.","Pyrrhus":"Yann M.","Hermione":"Marion D.","Oreste":"David S.","Pylade / Phœnix":"Matthieu E.","Céphise":"Floriane J.","Cléone":"Cécile C."},"rep-2027-06-20":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"Lorick C.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."},"rep-2027-06-24":{"Andromaque":"Marie B.","Pyrrhus":"Yann M.","Hermione":"Marion D.","Oreste":"Lorick C.","Céphise":"Floriane J.","Cléone":"Célia G."},"rep-2027-06-27":{"Andromaque":"Marie B.","Pyrrhus":"Yann B.","Hermione":"Helena E.","Oreste":"David S.","Pylade / Phœnix":"Denis M.","Céphise":"Nathalie C.","Cléone":"Cécile C."}};
+  var dzCharge=false;
   var dzMoi='';
   try{dzMoi=localStorage.getItem(KEY+'-moi')||'';}catch(e){}
   function distribution(){
     if(!TROUPE)return;
-    var dist=(DATA[DIST]&&DATA[DIST].reponses)||{}, who=document.getElementById('dz-who'), list=document.getElementById('dz-list'), mois='', nb=0;
+    var dist=(DATA[DIST]&&Object.keys(DATA[DIST].reponses||{}).length)?DATA[DIST].reponses:DZ_SECOURS, who=document.getElementById('dz-who'), list=document.getElementById('dz-list'), mois='', nb=0;
     who.textContent='';
     ROLES.forEach(function(ro){ro[2].forEach(function(n){
       var b=el('button',null,n); b.type='button'; b.setAttribute('aria-pressed',String(n===dzMoi));
@@ -487,7 +489,8 @@ button.pl{font-family:inherit;border:0;cursor:pointer}
   }
   if(REGIE){tabs.hidden=false; onglet('regie');}
   demarrer();
-  charger().then(demarrer,function(){ if(EN_LIGNE)dire('Connexion impossible pour le moment. Les réponses ne sont pas enregistrées.','err'); });
+  function essai(n){ return charger().catch(function(e){ if(n>0)return new Promise(function(ok){setTimeout(ok,1500);}).then(function(){return essai(n-1);}); throw e; }); }
+  essai(TROUPE?3:0).then(demarrer,function(){ if(EN_LIGNE)dire('Connexion impossible pour le moment. Les réponses ne sont pas enregistrées.','err'); });
   if(REGIE&&EN_LIGNE)setInterval(function(){charger().then(function(){ if(!regie.hidden)vue(); },function(){});},20000);
 })();
 </script>
